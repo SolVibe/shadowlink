@@ -4,6 +4,7 @@ GREEN=$(tput setaf 2)
 RED=$(tput setaf 1)
 BLUE=$(tput setaf 4)
 GOLD=$(tput setaf 3)
+CYAN=$(tput setaf 6)
 NC=$(tput sgr0)
 
 UUID=""
@@ -11,6 +12,18 @@ XUI_DB="/etc/3x-ui/x-ui.db"
 XUI_JSON="/opt/shadowlink/3x-ui.json"
 SQLITE_BIN="/opt/shadowlink/sqlite3/sqlite3"
 TUNNEL_JSON="/opt/shadowlink/xray-core/tunnel_server.json"
+
+gen_random_string() {
+    local length="$1"
+    local random_string=$(LC_ALL=C tr -dc 'a-zA-Z0-9' </dev/urandom | fold -w "$length" | head -n 1)
+    echo "$random_string"
+}
+
+config_webBasePath=$(gen_random_string 18)
+config_username=$(gen_random_string 10)
+config_password=$(gen_random_string 10)
+config_port=$(shuf -i 1024-62000 -n 1)
+
 IPV4=$(hostname -I | awk '{print $1}')
 
 check_root_user() {
@@ -138,6 +151,7 @@ echo " ▀▄▄▄▄▀    █   █ █  █ █  █  ▀████ █  �
 echo "              █     █ ███▀         █ █ █      ▀ ▐ █  █ █   █   "
 echo "             ▀     █                ▀ ▀           █   ██  ▀    "
 echo "                  ▀                                            ${NC}"
+echo "                              ${CYAN}V2${NC}"
 echo
 echo
 echo "Please choose an option:"
@@ -171,14 +185,14 @@ while true; do
 			echo "${GREEN}DONE!${NC}"
 			echo "Starting ${RED}Shadowlink${NC}..."
 			systemctl restart shadowlink.service
+			/opt/shadowlink/3x-ui/3x-ui setting -username "${config_username}" -password "${config_password}" -port "${config_port}" -webBasePath "${config_webBasePath}"
 			echo "${GREEN}DONE!${NC}"
 			echo
 			echo "${GOLD}Panel Info${NC}:"
-			echo "${GREEN}Address${NC}: http://$IPV4:7092/shadowlink"
-			echo "${GREEN}Username${NC}: shadowlink"
-			echo "${GREEN}Password${NC}: shadowlink021"
+			echo "${GREEN}Address${NC}: http://$IPV4:${config_port}/${config_webBasePath}"
+			echo "${GREEN}Username${NC}: ${config_username}"
+			echo "${GREEN}Password${NC}: ${config_password}"
 			echo 
-			echo "${RED}Important Note: Please change the username, password, port, and web path for a safer approach${NC}" 
             		echo 
 			echo "Please save the ${RED}UUID${NC} and pass it to the client (PC with the ${GOLD}STARLINK${NC}):"
    			echo
@@ -211,14 +225,14 @@ while true; do
 					echo "${GREEN}DONE!${NC}"
 					echo "Starting ${RED}Shadowlink${NC}..."
 					systemctl restart shadowlink.service
+					/opt/shadowlink/3x-ui/3x-ui setting -username "${config_username}" -password "${config_password}" -port "${config_port}" -webBasePath "${config_webBasePath}"
 					echo "${GREEN}DONE!${NC}"
 					echo
 					echo "${GOLD}Panel Info${NC}:"
-					echo "${GREEN}Address${NC}: http://$IPV4:7092/shadowlink"
-					echo "${GREEN}Username${NC}: shadowlink"
-					echo "${GREEN}Password${NC}: shadowlink021"
+					echo "${GREEN}Address${NC}: http://$IPV4:${config_port}/${config_webBasePath}"
+					echo "${GREEN}Username${NC}: ${config_username}"
+					echo "${GREEN}Password${NC}: ${config_password}"
 					echo 
-					echo "${RED}Important Note: Please change the username, password, port, and web path for a safer approach${NC}" 
 					echo 
 					echo "Please save the ${RED}UUID${NC} and pass it to the client (PC with the ${GOLD}STARLINK${NC}):"
      					echo
