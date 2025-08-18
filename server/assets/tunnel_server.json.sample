@@ -139,13 +139,6 @@
       },
       {
         "domain": [
-          "dnsleaktest.com"
-        ],
-        "outboundTag": "direct",
-        "type": "field"
-      },
-      {
-        "domain": [
           "full:reverse.xui"
         ],
         "inboundTag": [
