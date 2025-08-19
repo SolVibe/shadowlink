@@ -16,15 +16,15 @@
 
 ## آموزش راه اندازی
 
-LINK
+https://github.com/maverick0x07/shadowlink/releases/download/v2.0/tutorial.zip
 
 ## لینک دانلود نسخه Client
 
-LINK
+https://github.com/maverick0x07/shadowlink/releases/download/v2.0/shadowlink_client.zip
 
 ## لینک دانلود نسخه Server
 
-LINK
+https://github.com/maverick0x07/shadowlink/releases/download/v2.0/shadowlink_server.zip
 
 ## کمک به پروژه
 
