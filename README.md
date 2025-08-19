@@ -4,7 +4,7 @@
   "Let shadows be your bridge to the stars"
 </div>
 
-![App Screenshot](https://raw.githubusercontent.com/maverick0x07/shadowlink/refs/heads/main/pics/shadowlink.png)
+![App Screenshot](https://raw.githubusercontent.com/maverick0x07/shadowlink/refs/heads/v2/menu2.png)
 
 ## توضیح کوتاه
 این پروژه یک راه حل برای ارتباط با "استارلینک" در شرایط قطعی کامل اینترنت (حتی قطعی اینترنت دیتاسنتر ها) ارائه میده
@@ -12,13 +12,12 @@
 والبته که در شرایط معمولی هم میتونید از راه دور به اینترنت آزاد "استارلینک" با هر اینترنت و در هر مکانی متصل بشید
 
 ## دیاگرام نحوه اتصال
-![App Screenshot](https://raw.githubusercontent.com/maverick0x07/shadowlink/refs/heads/main/pics/diagram.png)
+![App Screenshot](https://raw.githubusercontent.com/maverick0x07/shadowlink/refs/heads/v2/diagram.png)
 
-## آموزش نصب
-### نسخه وب:
-https://github.com/maverick0x07/shadowlink/blob/main/setup.md
-### نسخه PDF:
-https://github.com/maverick0x07/shadowlink/blob/main/setup.pdf
+## آموزش راه اندازی
+
+LINK
+
 
 ## کمک به پروژه
 
@@ -56,7 +55,7 @@ Panel Database: ```/etc/3x-ui/x-ui.db```
 در پنل، Route پیشفرض برای سرویس های ایرانی (دامنه ir و ip های ایرانی) بر روی خود سرور ایران ست شده. این موضوع برای جلوگیری از Leak شدن IP استارلینک هستش
 
 ### اضافه کردن VPN به مسیر
-اگر نیاز به VPN برای پنهان کردن IP استارلینک برای سرویس های خارجی دارید باید اطلاعات VPN رو در سمت کلاینت و در فایل ```sample_config.json``` وارد کنید
+درحال حاضر از WARP برای پنهان سازی IP استارلینک استفاده میشه که میتونید تنظیمات مورد نظر رو در ```sample_config_warp.json``` اعمال کنید
 
 
 #### نکته: اسکریپت کلاینت کاملا Dynamic بوده و حتی با تغییر NIC و یا IP، اطلاعت مجددا از کاربر دریافت میشه
@@ -64,3 +63,20 @@ Panel Database: ```/etc/3x-ui/x-ui.db```
 #### نکته: در این پروژه سعی شده کمترین وابستگی به اینترنت وجود داشته باشه تا درصورت قطعی کامل اینترنت حتی در سمت سرور بازهم امکان برقراری ارتباط وجود داشته باشه
 
 #### نکته: باتوجه به مشخص نبودن قطعی اینترنت، پیشنهاد میشه تمام این پروژه رو دانلود و در جای امنی نگه داری کنید
+
+## Having trust issues ?
+در این پروژه سعی شده راه اندازی کامل بصورت local و بدون نیاز به دانلود و یا کامپایل ابزار اضافی انجام بشه، دلیلش هم احتمال بالا قطعی اینترنت دیتاسنتر ها در شرایط امنیتی هستش. اگه نسبت به فایل های از قبل کامپایل شده پروژه حساس هستید، میتونید خودتون اون فایل هارو کامپایل کنید و در پوشه assets قرار بدید:
+
+### Xray-core
+https://github.com/XTLS/Xray-core
+
+### wgcf
+https://github.com/ViRb3/wgcf
+
+### 3x-ui
+https://github.com/MHSanaei/3x-ui
+
+Note: change db  path to ```/etc/3x-ui```
+
+### SQLite3
+https://sqlite.org
