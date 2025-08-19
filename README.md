@@ -26,6 +26,10 @@ https://github.com/maverick0x07/shadowlink/releases/download/v2.0/shadowlink_cli
 
 https://github.com/maverick0x07/shadowlink/releases/download/v2.0/shadowlink_server.zip
 
+## موارد مورد نیاز
+
+- یک عدد سرور ایران (ارزونترین سرور هم کافی هستش)
+- یک کامپیوتر با سیستم عامل ویندوز که همزمان به 2 اینترنت Starlink و اینترنت ایران متصل شده (مثلا اینترنت Starlink بصورت کابل LAN و اینترنت ایران بصورت Wi-Fi)
 ## کمک به پروژه
 
 BTC: ```1D4fJB6ng9k8rNCwEVveXZLqrBTnEG1Zwn```
