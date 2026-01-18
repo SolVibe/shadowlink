@@ -11,6 +11,18 @@ echo [31m              ▀     █                ▀ ▀           █   █�
 echo [31m                   ▀           [96mV2                                   
 echo [0m
 setlocal enabledelayedexpansion
+set "SCRIPT_DIR=%~dp0"
+pushd "%SCRIPT_DIR%" || (
+    echo [31mError: Unable to access script directory.[0m
+    exit /b
+)
+set "XRAY_BIN=%SCRIPT_DIR%xray.exe"
+set "WGCF_BIN=%SCRIPT_DIR%wgcf.exe"
+if not exist "%XRAY_BIN%" (
+    echo [31mError: xray.exe not found in "%SCRIPT_DIR%".[0m
+    popd
+    exit /b
+)
 echo;
 echo Fetching system network information
 :: Function to get system network adapters and their IPs
@@ -122,15 +134,20 @@ set /p hide_choice="Choose an option (1 or 2): "
 
 if "%hide_choice%"=="1" (
     set "use_warp=true"
-    
-    if not exist "wgcf-account.toml" (
-        echo Generating wgcf account
-        wgcf register --accept-tos >nul 2>&1
-        wgcf generate >nul 2>&1
+
+    if not exist "%WGCF_BIN%" (
+        echo [31mError: wgcf.exe not found in "%SCRIPT_DIR%". Disabling Warp.[0m
+        set "use_warp=false"
     ) else (
-        echo wgcf account found. Continuing
+        if not exist "wgcf-account.toml" (
+            echo Generating wgcf account
+            "%WGCF_BIN%" register --accept-tos >nul 2>&1
+            "%WGCF_BIN%" generate >nul 2>&1
+        ) else (
+            echo wgcf account found. Continuing
+        )
     )
-    
+
 ) else if "%hide_choice%"=="2" (
     set "use_warp=false"
 ) else (
@@ -140,23 +157,30 @@ if "%hide_choice%"=="1" (
 
 :: If Warp is enabled, ensure wgcf-profile.conf exists (generate if needed) and extract keys
 if "%use_warp%"=="true" (
-    if not exist wgcf-profile.conf (
-        echo wgcf-profile.conf not found, generating wgcf-profile.conf
-        wgcf generate >nul 2>&1
+    if not exist "%WGCF_BIN%" (
+        echo [31mError: wgcf.exe not found in "%SCRIPT_DIR%". Disabling Warp.[0m
+        set "use_warp=false"
+    ) else (
+        if not exist wgcf-profile.conf (
+            echo wgcf-profile.conf not found, generating wgcf-profile.conf
+            "%WGCF_BIN%" generate >nul 2>&1
+        )
     )
 
-    if exist wgcf-profile.conf (
-        for /f "usebackq tokens=1,* delims==" %%A in (`findstr /B "PrivateKey" wgcf-profile.conf`) do (
-            set "warp_secretKey=%%B"
-            for /f "tokens=* delims= " %%X in ("!warp_secretKey!") do set "warp_secretKey=%%X"
+    if "!use_warp!"=="true" (
+        if exist wgcf-profile.conf (
+            for /f "usebackq tokens=1,* delims==" %%A in (`findstr /B "PrivateKey" wgcf-profile.conf`) do (
+                set "warp_secretKey=%%B"
+                for /f "tokens=* delims= " %%X in ("!warp_secretKey!") do set "warp_secretKey=%%X"
+            )
+            for /f "usebackq tokens=1,* delims==" %%A in (`findstr /B "PublicKey" wgcf-profile.conf`) do (
+                set "warp_publicKey=%%B"
+                for /f "tokens=* delims= " %%X in ("!warp_publicKey!") do set "warp_publicKey=%%X"
+            )
+        ) else (
+            echo [31mError: wgcf-profile.conf not found and could not be generated; disabling Warp.[0m
+            set "use_warp=false"
         )
-        for /f "usebackq tokens=1,* delims==" %%A in (`findstr /B "PublicKey" wgcf-profile.conf`) do (
-            set "warp_publicKey=%%B"
-            for /f "tokens=* delims= " %%X in ("!warp_publicKey!") do set "warp_publicKey=%%X"
-        )
-    ) else (
-        echo [31mError: wgcf-profile.conf not found and could not be generated; disabling Warp.[0m
-        set "use_warp=false"
     )
 )
 
@@ -189,7 +213,7 @@ echo;
 timeout /t 2 >nul
 
 :: Read values from the env file into variables, excluding NIC values
-for /f "tokens=1,2 delims==" %%a in ('type env') do (
+for /f "tokens=1* delims==" %%a in ('type env') do (
     set %%a=%%b
 )
 
@@ -216,14 +240,15 @@ if "%use_warp%"=="true" (
 )
 
 :: Check if tunnel.json exists, then run Xray
-if exist tunnel.json (
+if exist "tunnel.json" (
 	echo Launching [31mShadowlink[0m Tunnel:
 	echo;
-    xray run -c tunnel.json
+    "%XRAY_BIN%" run -c "tunnel.json"
 ) else (
     echo tunnel.json not found.
 )
 
+popd
 goto :eof
 
 :: Function to get system network adapters and their IPs
@@ -283,9 +308,14 @@ if /i "!env_warp!"=="yes" (
     )
     set "use_warp=true"
     :: Verify WARP keys match wgcf-profile.conf 
+    if not exist "!WGCF_BIN!" (
+        echo [31mError: wgcf.exe not found in "%SCRIPT_DIR%".[0m
+        endlocal
+        goto select_adapters
+    )
     if not exist wgcf-profile.conf (
         echo wgcf-profile.conf not found, generating...
-        wgcf generate >nul 2>&1
+        "!WGCF_BIN!" generate >nul 2>&1
     )
 
     if exist wgcf-profile.conf (
@@ -325,13 +355,13 @@ set "starlink_found=false"
 set "iran_found=false"
 
 :: Check if Starlink NIC and IP exist in the system
-for %%A in (!system_adapters!) do (
-    if "%%A"=="!env_starlink_nic!-!env_starlink_ipv4!" set "starlink_found=true"
+for /f "tokens=*" %%A in ('powershell -NoProfile -Command "$ips = Get-NetIPAddress -InterfaceAlias \"!env_starlink_nic!\" -AddressFamily IPv4 | Select-Object -ExpandProperty IPAddress; if ($ips -contains \"!env_starlink_ipv4!\") { ''true'' } else { ''false'' }"') do (
+    set "starlink_found=%%A"
 )
 
 :: Check if Iran Internet NIC and IP exist in the system
-for %%A in (!system_adapters!) do (
-    if "%%A"=="!env_iran_nic!-!env_iran_ipv4!" set "iran_found=true"
+for /f "tokens=*" %%A in ('powershell -NoProfile -Command "$ips = Get-NetIPAddress -InterfaceAlias \"!env_iran_nic!\" -AddressFamily IPv4 | Select-Object -ExpandProperty IPAddress; if ($ips -contains \"!env_iran_ipv4!\") { ''true'' } else { ''false'' }"') do (
+    set "iran_found=%%A"
 )
 
 :: Ensure Bridge Server is not empty
@@ -371,7 +401,7 @@ if not "!iran_found!"=="true" (
 echo [32m Env file entries match the system's network adapters and IPs. [0m
 echo;
 :: Read values from the env file into variables, excluding NIC values
-for /f "tokens=1,2 delims==" %%a in ('type env') do (
+for /f "tokens=1* delims==" %%a in ('type env') do (
     set %%a=%%b
 )
 
@@ -397,14 +427,15 @@ if "%use_warp%"=="true" (
 
 )
 
-if exist tunnel.json (
+if exist "tunnel.json" (
 	echo Launching [31mShadowlink[0m Tunnel:
 	echo;
-    xray run -c tunnel.json
+    "%XRAY_BIN%" run -c "tunnel.json"
 ) else (
     echo tunnel.json not found.
 )
 echo Press any key to exit
 pause >nul
+popd
 endlocal
 exit
